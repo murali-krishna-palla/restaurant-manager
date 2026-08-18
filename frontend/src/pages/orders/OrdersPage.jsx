@@ -9,6 +9,9 @@ export default function OrdersPage() {
   const [orders, setOrders] = useState([]);
   const [tables, setTables] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedFoodType, setSelectedFoodType] = useState('ALL');
   const [showForm, setShowForm] = useState(false);
   const [tableId, setTableId] = useState('');
   const [cart, setCart] = useState([]); // [{menuItemId, name, price, quantity}]
@@ -19,6 +22,7 @@ export default function OrdersPage() {
     load();
     tablesApi.getTables().then((res) => setTables(res.data.data));
     menuApi.getMenuItems({ status: 'ACTIVE' }).then((res) => setMenuItems(res.data.data));
+    menuApi.getCategories().then((res) => setCategories(res.data.data)).catch(() => {});
   }, []);
 
   const addToCart = (item) => {
@@ -92,8 +96,33 @@ export default function OrdersPage() {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <p className="text-sm font-semibold mb-2">Menu</p>
+              <div className="flex items-center gap-2 mb-3">
+                <select
+                  value={selectedCategory}
+                  onChange={(e) => setSelectedCategory(e.target.value)}
+                  className="border rounded-lg px-3 py-2 text-sm"
+                >
+                  <option value="">All categories</option>
+                  {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+                <select
+                  value={selectedFoodType}
+                  onChange={(e) => setSelectedFoodType(e.target.value)}
+                  className="border rounded-lg px-3 py-2 text-sm"
+                >
+                  <option value="ALL">All</option>
+                  <option value="VEG">Veg</option>
+                  <option value="NON_VEG">Non-Veg</option>
+                  <option value="VEGAN">Vegan</option>
+                </select>
+              </div>
               <div className="space-y-1 max-h-64 overflow-y-auto">
-                {menuItems.filter((m) => m.is_available).map((m) => (
+                {menuItems.filter((m) => {
+                  if (!m.is_available) return false;
+                  if (selectedCategory && m.category_id !== selectedCategory) return false;
+                  if (selectedFoodType !== 'ALL' && m.food_type !== selectedFoodType) return false;
+                  return true;
+                }).map((m) => (
                   <button
                     key={m.id}
                     onClick={() => addToCart(m)}

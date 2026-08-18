@@ -4,13 +4,16 @@ export default {
   theme: {
     extend: {
       colors: {
+        // Darkish-light palette driven by CSS variables for easy theming
         brand: {
-          50: '#fff7ed',
-          100: '#ffedd5',
-          500: '#f97316',
-          600: '#ea580c',
-          700: '#c2410c',
+          DEFAULT: 'var(--color-brand-500)',
+          500: 'var(--color-brand-500)',
+          600: 'var(--color-brand-600)',
+          700: 'var(--color-brand-700)',
         },
+        surface: 'var(--color-surface)',
+        'muted-text': 'var(--color-muted)',
+        'app-bg': 'var(--color-bg)'
       },
     },
   },

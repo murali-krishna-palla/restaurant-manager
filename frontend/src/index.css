@@ -2,6 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply bg-gray-50 text-gray-900;
+:root {
+  /* Darkish-light palette: light surfaces with deep, bold accents */
+  --color-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-muted: #6b7280;
+  --color-text: #0f172a;
+  --color-brand-500: #ea580c; /* bold amber/orange */
+  --color-brand-600: #d44a0a;
+  --color-brand-700: #9a3608;
+  --sidebar-bg: #0b1220; /* darkish sidebar */
+  --sidebar-text: #f8fafc;
+  --glass: rgba(255,255,255,0.6);
 }
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-feature-settings: "liga" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .surface {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .muted { color: var(--color-muted); }
+}
+
+/* subtle motion utilities */
+.motion-fade { transition: all 220ms cubic-bezier(.2,.9,.2,1); }
+.motion-pop:hover { transform: translateY(-4px) scale(1.01); }

@@ -1,9 +1,15 @@
+import { motion } from 'framer-motion';
+
 export default function Card({ title, value, sub }) {
   return (
-    <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-5">
-      <p className="text-sm text-gray-500">{title}</p>
-      <p className="text-2xl font-bold mt-1">{value}</p>
-      {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
-    </div>
+    <motion.div
+      whileHover={{ y: -6 }}
+      className="rounded-xl border p-5 motion-fade"
+      style={{ backgroundColor: 'var(--color-surface)', borderColor: 'rgba(15,23,42,0.04)' }}
+    >
+      <p className="text-sm muted">{title}</p>
+      <p className="text-2xl font-extrabold mt-1">{value}</p>
+      {sub && <p className="text-xs muted mt-1">{sub}</p>}
+    </motion.div>
   );
 }

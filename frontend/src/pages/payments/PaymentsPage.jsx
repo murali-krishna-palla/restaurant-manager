@@ -20,7 +20,15 @@ export default function PaymentsPage() {
 
   const load = () => {
     billingApi.getBills().then((res) => setUnpaidBills(res.data.data.filter((b) => b.status === 'UNPAID')));
-    paymentsApi.getPaymentHistory().then((res) => setHistory(res.data.data)).catch(() => {});
+    try {
+      const stored = localStorage.getItem('ordix_user');
+      const user = stored ? JSON.parse(stored) : null;
+      if (user && ['ADMIN', 'MANAGER'].includes(user.role)) {
+        paymentsApi.getPaymentHistory().then((res) => setHistory(res.data.data)).catch(() => {});
+      }
+    } catch (e) {
+      // ignore
+    }
   };
   useEffect(() => { load(); }, []);
 

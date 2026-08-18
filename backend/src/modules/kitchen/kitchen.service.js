@@ -3,7 +3,8 @@ const { Op } = require('sequelize');
 const ApiError = require('../../utils/ApiError');
 
 // Kitchen only cares about orders that are actively in the food-prep pipeline
-const ACTIVE_STATUSES = ['CONFIRMED', 'PREPARING', 'READY'];
+// Include PLACED so new orders appear on the Kitchen Display immediately
+const ACTIVE_STATUSES = ['PLACED', 'CONFIRMED', 'PREPARING', 'READY'];
 
 exports.activeOrders = () =>
   Order.findAll({
@@ -13,6 +14,7 @@ exports.activeOrders = () =>
   });
 
 const KITCHEN_TRANSITIONS = {
+  PLACED: 'PREPARING',
   CONFIRMED: 'PREPARING',
   PREPARING: 'READY',
 };

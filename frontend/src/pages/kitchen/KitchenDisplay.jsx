@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import * as kitchenApi from '../../services/kitchen.api.js';
 import { getSocket } from '../../services/socket.js';
 
-const NEXT_LABEL = { CONFIRMED: 'Start Preparing', PREPARING: 'Mark Ready' };
+const NEXT_LABEL = { PLACED: 'Start Preparing', CONFIRMED: 'Start Preparing', PREPARING: 'Mark Ready' };
 
 export default function KitchenDisplay() {
   const [orders, setOrders] = useState([]);
@@ -35,7 +35,7 @@ export default function KitchenDisplay() {
     }
   };
 
-  const columns = ['CONFIRMED', 'PREPARING', 'READY'];
+  const columns = ['PLACED', 'CONFIRMED', 'PREPARING', 'READY'];
 
   return (
     <div>

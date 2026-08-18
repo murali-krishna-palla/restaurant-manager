@@ -8,6 +8,10 @@ export default function StaffPage() {
   const [users, setUsers] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ name: '', email: '', password: '', roleName: 'WAITER' });
+  const [editingPasswordFor, setEditingPasswordFor] = useState(null);
+  const [newPassword, setNewPassword] = useState('');
+  const [showTempPassword, setShowTempPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
 
   const load = () => usersApi.getUsers().then((res) => setUsers(res.data.data));
   useEffect(() => { load(); }, []);
@@ -59,14 +63,23 @@ export default function StaffPage() {
             onChange={(e) => setForm({ ...form, email: e.target.value })}
             className="border rounded-lg px-3 py-2 text-sm"
           />
-          <input
-            type="password"
-            placeholder="Temporary password"
-            required
-            value={form.password}
-            onChange={(e) => setForm({ ...form, password: e.target.value })}
-            className="border rounded-lg px-3 py-2 text-sm"
-          />
+          <div className="relative">
+            <input
+              type={showTempPassword ? 'text' : 'password'}
+              placeholder="Temporary password"
+              required
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+              className="border rounded-lg px-3 py-2 text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => setShowTempPassword((s) => !s)}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-500"
+            >
+              {showTempPassword ? 'Hide' : 'Show'}
+            </button>
+          </div>
           <select
             value={form.roleName}
             onChange={(e) => setForm({ ...form, roleName: e.target.value })}
@@ -82,19 +95,73 @@ export default function StaffPage() {
 
       <div className="bg-white border rounded-xl divide-y">
         {users.map((u) => (
-          <div key={u.id} className="flex items-center justify-between px-4 py-3">
-            <div>
-              <p className="font-medium text-sm">{u.name}</p>
-              <p className="text-xs text-gray-500">{u.email} · {u.Role?.name}</p>
+          <div key={u.id}>
+            <div className="flex items-center justify-between px-4 py-3">
+              <div>
+                <p className="font-medium text-sm">{u.name}</p>
+                <p className="text-xs text-gray-500">{u.email} · {u.Role?.name}</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className={`text-xs px-2 py-0.5 rounded-full ${u.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
+                  {u.status}
+                </span>
+                {u.status === 'ACTIVE' && (
+                  <>
+                    <button onClick={() => deactivate(u.id)} className="text-xs text-red-600">Deactivate</button>
+                    <button
+                      onClick={() => {
+                        setEditingPasswordFor(editingPasswordFor === u.id ? null : u.id);
+                        setNewPassword('');
+                      }}
+                      className="text-xs text-blue-600"
+                    >
+                      {editingPasswordFor === u.id ? 'Cancel' : 'Change Password'}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <span className={`text-xs px-2 py-0.5 rounded-full ${u.status === 'ACTIVE' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500'}`}>
-                {u.status}
-              </span>
-              {u.status === 'ACTIVE' && (
-                <button onClick={() => deactivate(u.id)} className="text-xs text-red-600">Deactivate</button>
-              )}
-            </div>
+            {editingPasswordFor === u.id && (
+              <div className="px-4 pb-3">
+                <div className="grid grid-cols-3 gap-2 items-center">
+                  <div className="col-span-2 relative">
+                    <input
+                      type={showNewPassword ? 'text' : 'password'}
+                      placeholder="New password"
+                      required
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="border rounded-lg px-3 py-2 text-sm w-full"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPassword((s) => !s)}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-gray-500"
+                    >
+                      {showNewPassword ? 'Hide' : 'Show'}
+                    </button>
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={async () => {
+                        try {
+                          await usersApi.updateUser(u.id, { password: newPassword });
+                          toast.success('Password updated');
+                          setEditingPasswordFor(null);
+                          setNewPassword('');
+                          load();
+                        } catch (err) {
+                          toast.error(err.response?.data?.message || 'Failed to update password');
+                        }
+                      }}
+                      className="bg-brand-600 hover:bg-brand-700 text-white text-xs px-3 py-2 rounded-lg"
+                    >
+                      Save
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         ))}
       </div>
