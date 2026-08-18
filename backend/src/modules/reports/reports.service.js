@@ -5,16 +5,34 @@ exports.salesSummary = async ({ from, to } = {}) => {
   const where = { status: 'COMPLETED' };
   if (from || to) {
     where.created_at = {};
-    if (from) where.created_at[Op.gte] = new Date(from);
-    if (to) where.created_at[Op.lte] = new Date(to);
+    if (from) where.created_at[Op.gte] = new Date(`${from}T00:00:00.000Z`);
+    if (to) where.created_at[Op.lte] = new Date(`${to}T23:59:59.999Z`);
   }
 
-  const orders = await Order.findAll({ where });
+  const orders = await Order.findAll({ where, raw: true, order: [['created_at', 'ASC']] });
   const totalRevenue = orders.reduce((sum, o) => sum + Number(o.total), 0);
   const totalOrders = orders.length;
   const avgOrderValue = totalOrders ? Number((totalRevenue / totalOrders).toFixed(2)) : 0;
 
-  return { totalRevenue, totalOrders, avgOrderValue };
+  const dailyRevenue = [];
+  const map = new Map();
+
+  for (const order of orders) {
+    if (!order.created_at) continue;
+
+    const orderDate = new Date(order.created_at);
+    if (Number.isNaN(orderDate.getTime())) continue;
+
+    const dateKey = orderDate.toISOString().slice(0, 10);
+    const current = map.get(dateKey) || 0;
+    map.set(dateKey, Number(current) + Number(order.total));
+  }
+
+  for (const [dateKey, revenue] of [...map.entries()].sort()) {
+    dailyRevenue.push({ date: dateKey, revenue: Number(revenue.toFixed(2)) });
+  }
+
+  return { totalRevenue, totalOrders, avgOrderValue, dailyRevenue };
 };
 
 exports.orderStats = async () => {

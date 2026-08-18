@@ -8,7 +8,11 @@ const NEXT_LABEL = { PLACED: 'Start Preparing', CONFIRMED: 'Start Preparing', PR
 export default function KitchenDisplay() {
   const [orders, setOrders] = useState([]);
 
-  const load = () => kitchenApi.getActiveKitchenOrders().then((res) => setOrders(res.data.data));
+  const load = () =>
+    kitchenApi.getActiveKitchenOrders().then((res) => {
+      const nextOrders = Array.from(new Map((res.data.data || []).map((order) => [order.id, order])).values());
+      setOrders(nextOrders);
+    });
 
   useEffect(() => {
     load();
@@ -17,6 +21,7 @@ export default function KitchenDisplay() {
 
     const onNew = () => load();
     const onUpdate = () => load();
+
     socket.on('order:new', onNew);
     socket.on('order:statusUpdated', onUpdate);
 
@@ -36,6 +41,7 @@ export default function KitchenDisplay() {
   };
 
   const columns = ['PLACED', 'CONFIRMED', 'PREPARING', 'READY'];
+  const uniqueOrders = Array.from(new Map(orders.map((order) => [order.id, order])).values());
 
   return (
     <div>
@@ -45,7 +51,7 @@ export default function KitchenDisplay() {
           <div key={col}>
             <h3 className="text-sm font-bold text-gray-500 mb-3">{col}</h3>
             <div className="space-y-3">
-              {orders.filter((o) => o.status === col).map((o) => (
+              {uniqueOrders.filter((o) => o.status === col).map((o) => (
                 <div key={o.id} className="bg-white border rounded-xl p-4">
                   <p className="font-semibold">{o.order_number} · Table {o.RestaurantTable?.table_number}</p>
                   <ul className="text-sm text-gray-600 my-2 space-y-0.5">

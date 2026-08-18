@@ -85,6 +85,8 @@ export default function AppRoutes() {
         }
       >
         <Route index element={<TablesPage />} />
+        <Route path="tables" element={<TablesPage />} />
+        <Route path="menu" element={<MenuPage />} />
         <Route path="orders" element={<OrdersPage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="billing" element={<BillingPage />} />
