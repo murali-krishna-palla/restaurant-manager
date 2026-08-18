@@ -6,7 +6,9 @@ export const connectSocket = () => {
   const token = localStorage.getItem('ordix_token');
   if (!token) return null;
 
-  socket = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000', {
+  socket = io(
+    import.meta.env.VITE_SOCKET_URL || 'https://restaurant-manager-rfx7.onrender.com',
+    {
     auth: { token },
   });
   return socket;
