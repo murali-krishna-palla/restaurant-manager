@@ -19,7 +19,31 @@ const reportsRoutes = require('./modules/reports/reports.routes');
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || '*', credentials: true }));
+// Build allowed origins list from env or defaults
+const defaultOrigins = [
+	'https://restaurant-manager-pied-pi.vercel.app',
+	'https://restaurant-manager-git-main-muralis-projects-53a36327.vercel.app',
+	'https://restaurant-manager-o9e0318pn-muralis-projects-53a36327.vercel.app',
+	'http://localhost:5173',
+	'http://localhost:3000',
+];
+const envOrigins = process.env.CLIENT_URLS || process.env.CLIENT_URL || '';
+const allowedOrigins = envOrigins
+	.split(',')
+	.map((s) => s.trim())
+	.filter(Boolean);
+if (allowedOrigins.length === 0) allowedOrigins.push(...defaultOrigins);
+
+const corsOptions = {
+	origin(origin, callback) {
+		if (!origin) return callback(null, true);
+		if (allowedOrigins.includes(origin)) return callback(null, true);
+		return callback(new Error('Not allowed by CORS'));
+	},
+	credentials: true,
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 if (process.env.NODE_ENV === 'development') app.use(morgan('dev'));
 
