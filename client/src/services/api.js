@@ -1,8 +1,17 @@
 import axios from 'axios';
 
+function getApiBaseUrl() {
+  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
+  if (typeof window !== 'undefined' && window.location) {
+    const host = window.location.hostname;
+    if (host === 'localhost' || host === '127.0.0.1') return 'http://localhost:5000/api';
+    return 'https://restaurant-manager-rfx7.onrender.com/api';
+  }
+  return 'https://restaurant-manager-rfx7.onrender.com/api';
+}
+
 const api = axios.create({
-  baseURL:
-    import.meta.env.VITE_API_URL || 'https://restaurant-manager-rfx7.onrender.com/api',
+  baseURL: getApiBaseUrl(),
 });
 
 api.interceptors.request.use((config) => {
