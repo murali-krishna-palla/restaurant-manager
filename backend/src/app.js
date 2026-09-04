@@ -25,7 +25,10 @@ const defaultOrigins = [
 	'https://restaurant-manager-git-main-muralis-projects-53a36327.vercel.app',
 	'https://restaurant-manager-o9e0318pn-muralis-projects-53a36327.vercel.app',
 	'http://localhost:5173',
+	'http://localhost:5174',
 	'http://localhost:3000',
+	'http://127.0.0.1:5173',
+	'http://127.0.0.1:5174',
 ];
 const envOrigins = process.env.CLIENT_URLS || process.env.CLIENT_URL || '';
 const allowedOrigins = envOrigins
